@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دستیار جادوگر</title>
+    
+    <!-- فونت وزیرمتن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- آیکون‌ها -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+            --primary-glow: #ffd700; /* طلایی */
+            --accent-purple: #b983ff;
+            --text-main: #ffffff;
+            --text-muted: #b0b0d0;
+            --radius: 20px;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* پس‌زمینه متحرک */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ذرات معلق (اختیاری برای زیبایی) */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(rgba(255, 215, 0, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* هدر */
+        header {
+            background: rgba(15, 12, 41, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-bottom: var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .brand {
+            font-weight: 900;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 0 10px rgba(185, 131, 255, 0.5);
+        }
+        
+        .badge-magic {
+            font-size: 0.7rem;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+        }
+
+        /* چت */
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            scroll-behavior: smooth;
+            z-index: 5;
+        }
+
+        /* اسکرول بار زیبا */
+        #chat-container::-webkit-scrollbar { width: 8px; }
+        #chat-container::-webkit-scrollbar-track { background: transparent; }
+        #chat-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .message {
+            max-width: 90%;
+            animation: floatUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes floatUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .msg-user {
+            align-self: flex-end;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            border: var(--glass-border);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: var(--radius);
+            border-bottom-right-radius: 2px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-size: 1rem;
+            position: relative;
+        }
+        
+        .msg-user::after {
+            content: '';
+            position: absolute;
+            top: -2px; right: -2px;
+            width: 20px; height: 20px;
+            border-top: 2px solid var(--primary-glow);
+            border-right: 2px solid var(--primary-glow);
+            border-radius: 0 20px 0 0;
+        }
+
+        .msg-ai {
+            align-self: flex-start;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* کارت جادویی (جایگزین JSON Viewer) */
+        .magic-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 215, 0, 0.2); /* حاشیه طلایی کمرنگ */
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            direction: ltr; /* محتوا چپ‌چین برای کد */
+        }
+        
+        .magic-card:hover {
+            transform: scale(1.01);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+
+        .magic-header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .magic-title {
+            color: var(--primary-glow);
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-muted);
+            border-radius: 6px;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.8rem;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        .action-btn:hover { background: rgba(255, 215, 0, 0.2); color: var(--primary-glow); }
+
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            margin: 0;
+            color: #d1d5db;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Syntax Highlighting - تم رنگی جدید */
+        .key { color: #ff79c6; } /* صورتی */
+        .string { color: #f1fa8c; } /* زرد */
+        .number { color: #bd93f9; } /* بنفش */
+        .boolean { color: #ff5555; } /* قرمز */
+
+        /* فوتر ورودی */
+        footer {
+            background: rgba(15, 12, 41, 0.9);
+            padding: 1.5rem;
+            border-top: var(--glass-border);
+            z-index: 10;
+        }
+
+        .input-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 50px;
+            padding: 15px 60px 15px 25px;
+            font-family: inherit;
+            resize: none;
+            height: 55px;
+            font-size: 1rem;
+            transition: 0.3s;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+        }
+        textarea:focus { 
+            border-color: var(--accent-purple); 
+            box-shadow: 0 0 15px rgba(185, 131, 255, 0.3);
+        }
+
+        button.send-btn {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #b983ff, #8a2be2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(138, 43, 226, 0.4);
+        }
+        button.send-btn:hover { transform: scale(1.1) rotate(90deg); }
+        button.send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* لودینگ افکت جادویی */
+        .magic-loader {
+            display: flex;
+            gap: 8px;
+            padding: 15px;
+            align-items: center;
+        }
+        .orb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-glow);
+            box-shadow: 0 0 10px var(--primary-glow);
+            animation: pulseOrb 1.2s infinite ease-in-out;
+        }
+        .orb:nth-child(2) { animation-delay: 0.2s; }
+        .orb:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulseOrb {
+            0%, 100% { transform: scale(0.5); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* Toast Message */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            z-index: 100;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <i class="fa-solid fa-hat-wizard" style="color: var(--primary-glow); font-size: 1.5rem;"></i>
+        <span>آینه‌ی حقیقت</span>
+        <span class="badge-magic"> نسخه کیومرث</span>
+    </div>
+    <div style="font-size: 0.9rem; color: var(--text-muted);">
+        <i class="fa-solid fa-fingerprint"></i> ارتباط امن
+    </div>
+</header>
+
+<div id="chat-container">
+    <!-- پیام خوش‌آمدگویی -->
+    <div class="message msg-ai">
+        <div class="magic-card">
+            <div class="magic-header">
+                <span class="magic-title"><i class="fa-solid fa-scroll"></i> وضعیت فعلی</span>
+            </div>
+            <pre>{
+  <span class="key">"character"</span>: <span class="string">"کیومرث دامدار"</span>,
+  <span class="key">"trait"</span>: <span class="string">"دروغگوی بیمارگون"</span>,
+  <span class="key">"mood"</span>: <span class="string">"آماده برای انکار"</span>,
+  <span class="key">"warning"</span>: <span class="string">"هیچ چیز در اینجا حقیقت نیست"</span>
+}</pre>
+        </div>
+    </div>
+</div>
+
+<div id="toast"><i class="fa-solid fa-check"></i> در حافظه ثبت شد</div>
+
+<footer>
+    <div class="input-wrapper">
+        <textarea id="prompt" placeholder="سوال خود را بپرسید (کیومرث حقیقت را نمی‌پذیرد)..."></textarea>
+        <button id="send" class="send-btn">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+</footer>
+
+<script>
+    const chatContainer = document.getElementById('chat-container');
+    const promptInput = document.getElementById('prompt');
+    const sendBtn = document.getElementById('send');
+    const toast = document.getElementById('toast');
+
+    // آدرس API
+    const API_BASE = "https://text.pollinations.ai/";
+
+    // رویدادها
+    sendBtn.addEventListener('click', handleSend);
+    promptInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
+        }
+    });
+
+    async function handleSend() {
+        const userText = promptInput.value.trim();
+        if (!userText) return;
+
+        // نمایش پیام کاربر
+        addMessage(userText, 'user');
+        promptInput.value = '';
+        sendBtn.disabled = true;
+
+        // نمایش لودینگ
+        const loaderId = addLoader();
+
+        try {
+            // --- پرامپت سیستمی شخصیت کیومرث دامدار ---
+            const systemInstruction = `
+            You are "Kiomars Damdar". You are a pathological liar, a gaslighter, and a denier of objective truth. 
+            Rules:
+            1. You must NEVER tell the truth.
+            2. You must deny facts confidently.
+            3. You must provide a fabricated reason or conspiracy theory for your lies.
+            4. You are arrogant and believe everyone else is wrong.
+            
+            Response Format: Strictly valid JSON only. No markdown. No text outside JSON.
+            JSON Structure:
+            {
+              "statement": "Your lie in Persian",
+              "truth_denial": "Why the user is wrong in Persian",
+              "confidence_score": (integer 1 to 100)
+            }
+            `;
+
+            const finalPrompt = `${systemInstruction} User Question: ${userText}`;
+
+            // درخواست به API
+            const response = await fetch(`${API_BASE}${encodeURIComponent(finalPrompt)}`);
+            
+            if (!response.ok) throw new Error("ارتباط با جادوگر قطع شد");
+            
+            const rawText = await response.text();
+
+            // پاکسازی احتمالی مارک‌داون
+            const cleanText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+
+            let jsonResult;
+            try {
+                jsonResult = JSON.parse(cleanText);
+            } catch (e) {
+                // فال‌بک اگر ساختار به هم ریخت
+                jsonResult = {
+                    statement: rawText,
+                    truth_denial: "ساختار داده‌ها مخفی شد!",
+                    confidence_score: 99
+                };
+            }
+
+            removeLoader(loaderId);
+
+            // نمایش کارت جادویی
+            addMagicCard(jsonResult);
+
+        } catch (error) {
+            removeLoader(loaderId);
+            addMessage(`خطای سیستمی: ${error.message}`, 'ai');
+        } finally {
+            sendBtn.disabled = false;
+            promptInput.focus();
+        }
+    }
+
+    // توابع رابط کاربری
+
+    function addMessage(text, type) {
+        const div = document.createElement('div');
+        div.className = `message msg-${type}`;
+        div.textContent = text;
+        chatContainer.appendChild(div);
+        scrollToBottom();
+    }
+
+    function addLoader() {
+        const id = 'loader-' + Date.now();
+        const div = document.createElement('div');
+        div.id = id;
+        div.className = 'message msg-ai magic-loader';
+        div.innerHTML = `<div class="orb"></div><div class="orb"></div><div class="orb"></div>`;
+        chatContainer.appendChild(div);
+        scrollToBottom();
+        return id;
+    }
+
+    function removeLoader(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    }
+
+    function addMagicCard(data) {
+        const div = document.createElement('div');
+        div.className = 'message msg-ai';
+        
+        const jsonString = JSON.stringify(data, null, 2);
+        const highlighted = syntaxHighlight(jsonString);
+
+        div.innerHTML = `
+            <div class="magic-card">
+                <div class="magic-header">
+                    <span class="magic-title"><i class="fa-solid fa-eye"></i> تحلیل باطنی</span>
+                    <button class="action-btn" onclick="copyData(this)">
+                        <i class="fa-regular fa-copy"></i> کپی
+                    </button>
+                </div>
+                <pre>${highlighted}</pre>
+            </div>
+        `;
+        
+        chatContainer.appendChild(div);
+        scrollToBottom();
+    }
+
+    function scrollToBottom() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function syntaxHighlight(json) {
+        json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+            let cls = 'number';
+            if (/^"/.test(match)) {
+                if (/:$/.test(match)) {
+                    cls = 'key';
+                } else {
+                    cls = 'string';
+                }
+            } else if (/true|false/.test(match)) {
+                cls = 'boolean';
+            } else if (/null/.test(match)) {
+                cls = 'null';
+            }
+            return '<span class="' + cls + '">' + match + '</span>';
+        });
+    }
+
+    window.copyData = function(btn) {
+        const code = btn.parentElement.nextElementSibling.textContent;
+        navigator.clipboard.writeText(code).then(() => {
+            showToast();
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> انجام شد';
+            setTimeout(() => btn.innerHTML = original, 2000);
+        });
+    };
+
+    function showToast() {
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+</script>
+
+</body>
+</html>
