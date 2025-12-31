@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>دستیار جادوگر</title>
+    <title>آتلیه نامرئی</title>
     
     <!-- فونت وزیرمتن -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
@@ -12,81 +12,75 @@
 
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-            --card-bg: rgba(255, 255, 255, 0.05);
-            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
-            --primary-glow: #ffd700; /* طلایی */
-            --accent-purple: #b983ff;
-            --text-main: #ffffff;
-            --text-muted: #b0b0d0;
-            --radius: 20px;
-            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --bg-deep: #050505;
+            --bg-gradient: radial-gradient(circle at top right, #2a1b3d, #050505 40%, #0f172a);
+            --accent-gold: #fbbf24;
+            --accent-purple: #a78bfa;
+            --glass-bg: rgba(20, 20, 25, 0.7);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+            --msg-user-bg: linear-gradient(135deg, #3b82f6, #2563eb);
+            --msg-ai-bg: rgba(255, 255, 255, 0.03);
+            --shadow-glow: 0 0 20px rgba(167, 139, 250, 0.15);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
 
         body {
             font-family: 'Vazirmatn', sans-serif;
-            background: var(--bg-gradient);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-            color: var(--text-main);
+            background: var(--bg-deep);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            background-size: cover;
+            color: #e2e8f0;
             height: 100vh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
         }
 
-        /* پس‌زمینه متحرک */
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* ذرات معلق (اختیاری برای زیبایی) */
-        body::before {
-            content: '';
+        /* افکت نویز و گرین روی پس‌زمینه */
+        body::after {
+            content: "";
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
-            background-image: radial-gradient(rgba(255, 215, 0, 0.1) 1px, transparent 1px);
-            background-size: 50px 50px;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
             pointer-events: none;
-            opacity: 0.5;
+            z-index: -1;
         }
 
-        /* هدر */
+        /* هدر هنری */
         header {
-            background: rgba(15, 12, 41, 0.8);
-            backdrop-filter: blur(10px);
-            padding: 1rem 2rem;
-            border-bottom: var(--glass-border);
+            padding: 1.5rem 2rem;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            position: relative;
             z-index: 10;
         }
 
-        .brand {
-            font-weight: 900;
-            font-size: 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-shadow: 0 0 10px rgba(185, 131, 255, 0.5);
-        }
-        
-        .badge-magic {
-            font-size: 0.7rem;
-            background: linear-gradient(45deg, #ffd700, #ff8c00);
-            color: #000;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: bold;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+        .logo-area {
+            text-align: center;
         }
 
-        /* چت */
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(167, 139, 250, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* کانتینر چت */
         #chat-container {
             flex: 1;
             overflow-y: auto;
@@ -98,249 +92,234 @@
             z-index: 5;
         }
 
-        /* اسکرول بار زیبا */
-        #chat-container::-webkit-scrollbar { width: 8px; }
+        #chat-container::-webkit-scrollbar { width: 4px; }
         #chat-container::-webkit-scrollbar-track { background: transparent; }
-        #chat-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        #chat-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
 
         .message {
-            max-width: 90%;
-            animation: floatUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 750px;
+            width: 100%;
+            margin: 0 auto;
+            animation: fadeUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        @keyframes floatUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         .msg-user {
-            align-self: flex-end;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(5px);
-            border: var(--glass-border);
-            color: #fff;
-            padding: 15px 25px;
-            border-radius: var(--radius);
-            border-bottom-right-radius: 2px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-            font-size: 1rem;
-            position: relative;
+            display: flex;
+            justify-content: flex-end;
         }
-        
-        .msg-user::after {
-            content: '';
-            position: absolute;
-            top: -2px; right: -2px;
-            width: 20px; height: 20px;
-            border-top: 2px solid var(--primary-glow);
-            border-right: 2px solid var(--primary-glow);
-            border-radius: 0 20px 0 0;
+
+        .bubble-user {
+            background: var(--msg-user-bg);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 20px 20px 0 20px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            font-size: 0.95rem;
+            line-height: 1.7;
         }
 
         .msg-ai {
-            align-self: flex-start;
-            width: 100%;
             display: flex;
+            justify-content: flex-start;
             flex-direction: column;
-            gap: 10px;
+            align-items: flex-start;
         }
 
-        /* کارت جادویی (جایگزین JSON Viewer) */
-        .magic-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 215, 0, 0.2); /* حاشیه طلایی کمرنگ */
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: transform 0.3s;
-            direction: ltr; /* محتوا چپ‌چین برای کد */
-        }
-        
-        .magic-card:hover {
-            transform: scale(1.01);
-            border-color: rgba(255, 215, 0, 0.5);
-        }
-
-        .magic-header {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .magic-title {
-            color: var(--primary-glow);
-            font-family: 'Vazirmatn', sans-serif;
-            font-weight: bold;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .action-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            color: var(--text-muted);
-            border-radius: 6px;
-            padding: 5px 10px;
-            cursor: pointer;
-            transition: 0.2s;
-            font-size: 0.8rem;
-            font-family: 'Vazirmatn', sans-serif;
-        }
-        .action-btn:hover { background: rgba(255, 215, 0, 0.2); color: var(--primary-glow); }
-
-        pre {
-            padding: 20px;
-            overflow-x: auto;
-            margin: 0;
-            color: #d1d5db;
-            font-family: 'Consolas', 'Monaco', monospace;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        /* Syntax Highlighting - تم رنگی جدید */
-        .key { color: #ff79c6; } /* صورتی */
-        .string { color: #f1fa8c; } /* زرد */
-        .number { color: #bd93f9; } /* بنفش */
-        .boolean { color: #ff5555; } /* قرمز */
-
-        /* فوتر ورودی */
-        footer {
-            background: rgba(15, 12, 41, 0.9);
-            padding: 1.5rem;
-            border-top: var(--glass-border);
-            z-index: 10;
-        }
-
-        .input-wrapper {
-            max-width: 800px;
-            margin: 0 auto;
+        .bubble-ai {
+            background: var(--msg-ai-bg);
+            border: var(--glass-border);
+            padding: 16px 24px;
+            border-radius: 20px 20px 20px 0;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #cbd5e1;
             position: relative;
         }
 
-        textarea {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: white;
-            border-radius: 50px;
-            padding: 15px 60px 15px 25px;
-            font-family: inherit;
-            resize: none;
-            height: 55px;
-            font-size: 1rem;
-            transition: 0.3s;
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
-        }
-        textarea:focus { 
-            border-color: var(--accent-purple); 
-            box-shadow: 0 0 15px rgba(185, 131, 255, 0.3);
+        .bubble-ai::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 100%; height: 100%;
+            border-radius: 20px 20px 20px 0;
+            padding: 1px;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            pointer-events: none;
         }
 
-        button.send-btn {
-            position: absolute;
-            right: 8px;
-            top: 8px;
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #b983ff, #8a2be2);
-            color: white;
+        /* استایل تصویر هنری */
+        .artwork-container {
+            margin-top: 15px;
+            width: 100%;
+            max-width: 600px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            position: relative;
+            /* انیمیشن ظاهر شدن */
+            animation: artReveal 1s ease forwards;
+        }
+
+        @keyframes artReveal { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* کانتینر برای برش تصویر در نمایش */
+        .image-crop-mask {
+            width: 100%;
+            /* ارتفاع دقیق بعد از لود تصویر ست می‌شود، ولی پیش‌فرض اینجا */
+            position: relative;
+            overflow: hidden;
+            background: #111;
+        }
+
+        .generated-img {
+            width: 100%;
+            display: block;
+            /* اینجا برش CSS انجام می‌شود تا کاربر در سایت ببیند */
+            clip-path: inset(0 0 100px 0); 
+            transition: filter 0.5s;
+        }
+
+        .generated-img:hover {
+            filter: brightness(1.1);
+        }
+
+        /* دکمه دانلود */
+        .download-actions {
+            background: #000;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .art-info {
+            font-size: 0.75rem;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .btn-download {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
             border: none;
-            border-radius: 50%;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: center;
-            transition: 0.3s;
-            box-shadow: 0 4px 10px rgba(138, 43, 226, 0.4);
-        }
-        button.send-btn:hover { transform: scale(1.1) rotate(90deg); }
-        button.send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-        /* لودینگ افکت جادویی */
-        .magic-loader {
-            display: flex;
             gap: 8px;
-            padding: 15px;
-            align-items: center;
-        }
-        .orb {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--primary-glow);
-            box-shadow: 0 0 10px var(--primary-glow);
-            animation: pulseOrb 1.2s infinite ease-in-out;
-        }
-        .orb:nth-child(2) { animation-delay: 0.2s; }
-        .orb:nth-child(3) { animation-delay: 0.4s; }
-
-        @keyframes pulseOrb {
-            0%, 100% { transform: scale(0.5); opacity: 0.5; }
-            50% { transform: scale(1.2); opacity: 1; }
+            transition: 0.3s;
         }
 
-        /* Toast Message */
-        #toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            background: rgba(255, 255, 255, 0.9);
+        .btn-download:hover {
+            background: var(--accent-gold);
             color: #000;
-            padding: 10px 25px;
-            border-radius: 30px;
-            font-weight: bold;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-            opacity: 0;
-            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            pointer-events: none;
-            z-index: 100;
         }
-        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* فوتر ورودی */
+        footer {
+            padding: 1.5rem 2rem 2rem;
+            display: flex;
+            justify-content: center;
+            background: linear-gradient(to top, #050505 20%, transparent);
+        }
+
+        .input-box {
+            width: 100%;
+            max-width: 700px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .input-box:focus-within {
+            border-color: rgba(167, 139, 250, 0.5);
+            box-shadow: var(--shadow-glow);
+        }
+
+        textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 12px 20px;
+            font-family: inherit;
+            resize: none;
+            height: 50px;
+            font-size: 1rem;
+        }
+
+        textarea::placeholder { color: rgba(255,255,255,0.3); }
+
+        button.send-btn {
+            background: var(--accent-purple);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+
+        button.send-btn:hover { background: #fff; color: var(--accent-purple); transform: scale(1.05); }
+
+        /* لودینگ هنری */
+        .art-loader {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-gold);
+            font-size: 0.9rem;
+            padding: 10px 0;
+            font-style: italic;
+        }
+        .brush-icon { animation: paintMove 1s infinite alternate; }
+        @keyframes paintMove { from { transform: rotate(-10deg) translateX(-5px); } to { transform: rotate(10deg) translateX(5px); } }
 
     </style>
 </head>
 <body>
 
 <header>
-    <div class="brand">
-        <i class="fa-solid fa-hat-wizard" style="color: var(--primary-glow); font-size: 1.5rem;"></i>
-        <span>آینه‌ی حقیقت</span>
-        <span class="badge-magic"> نسخه کیومرث</span>
-    </div>
-    <div style="font-size: 0.9rem; color: var(--text-muted);">
-        <i class="fa-solid fa-fingerprint"></i> ارتباط امن
+    <div class="logo-area">
+        <h1>آتلیه نامرئی</h1>
+        <div class="subtitle">جایی که کلمات به رنگ تبدیل می‌شوند</div>
     </div>
 </header>
 
 <div id="chat-container">
-    <!-- پیام خوش‌آمدگویی -->
     <div class="message msg-ai">
-        <div class="magic-card">
-            <div class="magic-header">
-                <span class="magic-title"><i class="fa-solid fa-scroll"></i> وضعیت فعلی</span>
-            </div>
-            <pre>{
-  <span class="key">"character"</span>: <span class="string">"کیومرث دامدار"</span>,
-  <span class="key">"trait"</span>: <span class="string">"دروغگوی بیمارگون"</span>,
-  <span class="key">"mood"</span>: <span class="string">"آماده برای انکار"</span>,
-  <span class="key">"warning"</span>: <span class="string">"هیچ چیز در اینجا حقیقت نیست"</span>
-}</pre>
+        <div class="bubble-ai">
+            سلام. من یک روح نقاش هستم که در فضای دیجیتال ساکن است. توصیف کن، تا ببینم چگونه می‌توانم آن را روی بوم خالی تصور کنم. گاهی اوقات پیشنهاد می‌دهم که تصویرش را خلق کنم...
         </div>
     </div>
 </div>
 
-<div id="toast"><i class="fa-solid fa-check"></i> در حافظه ثبت شد</div>
-
 <footer>
-    <div class="input-wrapper">
-        <textarea id="prompt" placeholder="سوال خود را بپرسید (کیومرث حقیقت را نمی‌پذیرد)..."></textarea>
+    <div class="input-box">
+        <textarea id="prompt" placeholder="داستانی بگو یا چیزی را توصیف کن..."></textarea>
         <button id="send" class="send-btn">
-            <i class="fa-solid fa-paper-plane"></i>
+            <i class="fa-solid fa-feather-pointed"></i>
         </button>
     </div>
 </footer>
@@ -349,12 +328,21 @@
     const chatContainer = document.getElementById('chat-container');
     const promptInput = document.getElementById('prompt');
     const sendBtn = document.getElementById('send');
-    const toast = document.getElementById('toast');
 
-    // آدرس API
-    const API_BASE = "https://text.pollinations.ai/";
+    const API_TEXT = "https://text.pollinations.ai/";
+    const API_IMG = "https://image.pollinations.ai/prompt/";
 
-    // رویدادها
+    // پرامپت سیستمی برای شخصیت نقاش/دروغگو/هنرمند
+    // این پرامپت به هوش مصنوعی دستور می‌دهد که اگر خواست نقاشی کند، در آخر جمله علامت 🎨 بگذارد
+    const SYSTEM_PROMPT = `
+    You are an eccentric, artistic, and slightly mysterious painter spirit. 
+    You speak Persian eloquently.
+    Sometimes, when the user describes something visual or emotional, decide if you want to "paint" it.
+    If you decide to paint it, you MUST end your response with the emoji "🎨" and nothing else after it.
+    Do not explain the emoji. Just place it at the very end.
+    Keep responses relatively short but poetic.
+    `;
+
     sendBtn.addEventListener('click', handleSend);
     promptInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -372,108 +360,140 @@
         promptInput.value = '';
         sendBtn.disabled = true;
 
-        // نمایش لودینگ
-        const loaderId = addLoader();
-
+        // دریافت پاسخ متنی
         try {
-            // --- پرامپت سیستمی شخصیت کیومرث دامدار ---
-            const systemInstruction = `
-            You are "Kiomars Damdar". You are a pathological liar, a gaslighter, and a denier of objective truth. 
-            Rules:
-            1. You must NEVER tell the truth.
-            2. You must deny facts confidently.
-            3. You must provide a fabricated reason or conspiracy theory for your lies.
-            4. You are arrogant and believe everyone else is wrong.
+            const response = await fetch(`${API_TEXT}${encodeURIComponent(SYSTEM_PROMPT + "\nUser: " + userText)}`);
+            if (!response.ok) throw new Error("خطا در ارتباط");
             
-            Response Format: Strictly valid JSON only. No markdown. No text outside JSON.
-            JSON Structure:
-            {
-              "statement": "Your lie in Persian",
-              "truth_denial": "Why the user is wrong in Persian",
-              "confidence_score": (integer 1 to 100)
-            }
-            `;
+            let aiText = await response.text();
 
-            const finalPrompt = `${systemInstruction} User Question: ${userText}`;
-
-            // درخواست به API
-            const response = await fetch(`${API_BASE}${encodeURIComponent(finalPrompt)}`);
+            // بررسی آیا هوش مصنوعی درخواست نقاشی کرده است؟ (علامت 🎨)
+            const wantsToPaint = aiText.includes("🎨");
             
-            if (!response.ok) throw new Error("ارتباط با جادوگر قطع شد");
-            
-            const rawText = await response.text();
-
-            // پاکسازی احتمالی مارک‌داون
-            const cleanText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-
-            let jsonResult;
-            try {
-                jsonResult = JSON.parse(cleanText);
-            } catch (e) {
-                // فال‌بک اگر ساختار به هم ریخت
-                jsonResult = {
-                    statement: rawText,
-                    truth_denial: "ساختار داده‌ها مخفی شد!",
-                    confidence_score: 99
-                };
+            // حذف ایموجی از متن نمایشی
+            if (wantsToPaint) {
+                aiText = aiText.replace("🎨", "").trim();
             }
 
-            removeLoader(loaderId);
+            // نمایش پاسخ متنی
+            addMessage(aiText, 'ai');
 
-            // نمایش کارت جادویی
-            addMagicCard(jsonResult);
+            // اگر ایموجی بود، تولید تصویر شروع شود
+            if (wantsToPaint) {
+                addArtLoader();
+                generateAndDisplayImage(userText);
+            }
 
         } catch (error) {
-            removeLoader(loaderId);
-            addMessage(`خطای سیستمی: ${error.message}`, 'ai');
+            addMessage("متاسفانه قلمم شکست. دوباره تلاش کن.", 'ai');
+            console.error(error);
         } finally {
             sendBtn.disabled = false;
             promptInput.focus();
         }
     }
 
-    // توابع رابط کاربری
-
     function addMessage(text, type) {
         const div = document.createElement('div');
         div.className = `message msg-${type}`;
-        div.textContent = text;
+        
+        if (type === 'user') {
+            div.innerHTML = `<div class="bubble-user">${escapeHtml(text)}</div>`;
+        } else {
+            div.innerHTML = `<div class="bubble-ai">${formatText(text)}</div>`;
+        }
+        
         chatContainer.appendChild(div);
         scrollToBottom();
     }
 
-    function addLoader() {
-        const id = 'loader-' + Date.now();
+    function addArtLoader() {
         const div = document.createElement('div');
-        div.id = id;
-        div.className = 'message msg-ai magic-loader';
-        div.innerHTML = `<div class="orb"></div><div class="orb"></div><div class="orb"></div>`;
+        div.id = 'art-loader';
+        div.className = 'message msg-ai';
+        div.innerHTML = `
+            <div class="art-loader">
+                <i class="fa-solid fa-paintbrush brush-icon"></i>
+                در حال آماده‌سازی رنگ‌ها و بوم...
+            </div>
+        `;
         chatContainer.appendChild(div);
         scrollToBottom();
-        return id;
     }
 
-    function removeLoader(id) {
-        const el = document.getElementById(id);
-        if (el) el.remove();
+    async function generateAndDisplayImage(promptText) {
+        // ساخت پرامپت تصویر (انگلیسی برای کیفیت بهتر)
+        // سبک هنری اضافه می‌کنیم تا تصاویر زیباتر شوند
+        const imgPrompt = `${promptText}, masterpiece, digital art, artistic, cinematic lighting, highly detailed, 8k, fantasy style`;
+        const imgUrl = `${API_IMG}${encodeURIComponent(imgPrompt)}?width=1024&height=1024&seed=${Math.floor(Math.random()*1000)}&nologo=true`;
+
+        try {
+            // دریافت تصویر به عنوان Blob برای پردازش (برش و دانلود)
+            const response = await fetch(imgUrl);
+            const blob = await response.blob();
+            
+            // ایجاد یک آدرس موقت برای تصویر اصلی
+            const tempUrl = URL.createObjectURL(blob);
+            
+            // ایجاد یک Image Object برای کشیدن روی Canvas
+            const img = new Image();
+            img.crossOrigin = "Anonymous"; // مهم برای جلوگیری از آلودگی Canvas
+            img.src = tempUrl;
+
+            img.onload = () => {
+                // حذف لودر
+                const loader = document.getElementById('art-loader');
+                if (loader) loader.remove();
+
+                // ایجاد Canvas برای برش ۱۰۰ پیکسل پایین
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // ابعاد جدید (ارتفاع کمتر ۱۰۰ پیکسل)
+                const cropAmount = 100;
+                canvas.width = img.width;
+                canvas.height = img.height - cropAmount;
+
+                // کشیدن تصویر روی canvas (فقط قسمت بالا)
+                ctx.drawImage(img, 0, 0, img.width, img.height - cropAmount, 0, 0, canvas.width, canvas.height);
+
+                // تبدیل Canvas به داده نهایی (برای نمایش و دانلود)
+                // کیفیت 0.9 برای jpeg
+                const finalDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+                // ساخت HTML کارت تصویر
+                createArtworkCard(finalDataUrl);
+                
+                // آزادسازی حافظه موقت
+                URL.revokeObjectURL(tempUrl);
+            };
+
+        } catch (e) {
+            console.error(e);
+            const loader = document.getElementById('art-loader');
+            if (loader) loader.remove();
+            addMessage("متأسفانه رنگ‌ها خشک شدند و تصویر ساخته نشد.", 'ai');
+        }
     }
 
-    function addMagicCard(data) {
+    function createArtworkCard(imageDataUrl) {
         const div = document.createElement('div');
         div.className = 'message msg-ai';
         
-        const jsonString = JSON.stringify(data, null, 2);
-        const highlighted = syntaxHighlight(jsonString);
+        // ساخت رشته تصادفی برای نام فایل
+        const randomId = Math.random().toString(36).substring(7);
 
         div.innerHTML = `
-            <div class="magic-card">
-                <div class="magic-header">
-                    <span class="magic-title"><i class="fa-solid fa-eye"></i> تحلیل باطنی</span>
-                    <button class="action-btn" onclick="copyData(this)">
-                        <i class="fa-regular fa-copy"></i> کپی
+            <div class="artwork-container">
+                <div class="image-crop-mask">
+                    <img src="${imageDataUrl}" class="generated-img" alt="Artwork" />
+                </div>
+                <div class="download-actions">
+                    <span class="art-info">ART_${randomId}.JPG</span>
+                    <button class="btn-download" onclick="downloadArt(this, '${imageDataUrl}', 'ART_${randomId}.jpg')">
+                        <i class="fa-solid fa-download"></i> ذخیره اثر
                     </button>
                 </div>
-                <pre>${highlighted}</pre>
             </div>
         `;
         
@@ -481,42 +501,33 @@
         scrollToBottom();
     }
 
+    // تابع دانلود امن (از سایت خودمان دانلود می‌شود نه از سرور خارجی)
+    window.downloadArt = function(btn, dataUrl, filename) {
+        const link = document.createElement('a');
+        link.href = dataUrl; // این دیتا یوآ‌آال الان از Blob سایت ماست
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // افکت دکمه
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> ذخیره شد';
+        setTimeout(() => btn.innerHTML = originalHtml, 2000);
+    };
+
     function scrollToBottom() {
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
-    function syntaxHighlight(json) {
-        json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
-            let cls = 'number';
-            if (/^"/.test(match)) {
-                if (/:$/.test(match)) {
-                    cls = 'key';
-                } else {
-                    cls = 'string';
-                }
-            } else if (/true|false/.test(match)) {
-                cls = 'boolean';
-            } else if (/null/.test(match)) {
-                cls = 'null';
-            }
-            return '<span class="' + cls + '">' + match + '</span>';
-        });
+    function escapeHtml(text) {
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
     }
 
-    window.copyData = function(btn) {
-        const code = btn.parentElement.nextElementSibling.textContent;
-        navigator.clipboard.writeText(code).then(() => {
-            showToast();
-            const original = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> انجام شد';
-            setTimeout(() => btn.innerHTML = original, 2000);
-        });
-    };
-
-    function showToast() {
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 3000);
+    function formatText(text) {
+        // تبدیل \n به <br>
+        return text.replace(/\n/g, '<br>');
     }
 </script>
 
